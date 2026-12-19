@@ -15,7 +15,7 @@ import sys
 from dataclasses import dataclass
 from typing import Any
 
-import ply.lex as lex
+from ply import lex
 
 from .diagnostics import Diagnostic
 from .spans import Source, Span
@@ -133,7 +133,9 @@ def t_error(t: Any) -> None:
 _BASE = lex.lex(module=sys.modules[__name__])
 
 # A ``-`` directly after one of these is a binary operator, never the sign of a literal.
-OPERAND_END = frozenset({"NUMBER", "STRING", "ID", "BOOL_T", "BOOL_F", "RPAREN", "RBRACKET"})
+OPERAND_END = frozenset(
+    {"NUMBER", "STRING", "ID", "BOOL_T", "BOOL_F", "RPAREN", "RBRACKET"}
+)
 
 
 @dataclass
@@ -157,9 +159,7 @@ class TokenStream:
         legacy: bool = False,
     ):
         self.source = source
-        self.legacy = (
-            legacy  # strict baseline lexing: always-fused minus, no comments, no new keywords
-        )
+        self.legacy = legacy  # strict baseline lexing: always-fused minus, no comments, no new keywords
         self._diags = diags
         self._lexer = _BASE.clone()
         self._lexer.input(source.text)

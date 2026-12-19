@@ -14,7 +14,9 @@ from .gen import gen_program, gen_soup
 from .oracle import run_reference
 
 
-def new_output(mode: str, program: str, *, legacy: bool = True, backend: str = "ast") -> str:
+def new_output(
+    mode: str, program: str, *, legacy: bool = True, backend: str = "ast"
+) -> str:
     buf = io.StringIO()
     run_legacy(mode, program, legacy=legacy, backend=backend, out=buf)
     return buf.getvalue()
@@ -36,7 +38,9 @@ def test_documented_fixes(name: str) -> None:
 
 def test_huge_exponent_is_an_error_not_a_hang() -> None:
     # baseline spins forever here, so it cannot be a golden case.
-    assert new_output("-E", "{ print(10000000000 ^ 100000000); } 0;") == "SEMANTIC ERROR\n"
+    assert (
+        new_output("-E", "{ print(10000000000 ^ 100000000); } 0;") == "SEMANTIC ERROR\n"
+    )
     assert new_output("-E", "{ print(2 ^ 100); } 0;") == f"{2**100}\n"
 
 
@@ -44,9 +48,13 @@ def test_new_reserved_words_are_the_only_identifier_regression() -> None:
     # `fn` and `import` are keywords in the extended language but plain identifiers in legacy mode;
     # every other identifier (including ones that merely start with them) is unaffected.
     assert new_output("-E", "{ fn = 1; print(fn); } 0;", legacy=True) == "1\n"
-    assert new_output("-E", "{ fn = 1; print(fn); } 0;", legacy=False) == "SYNTAX ERROR\n"
     assert (
-        new_output("-E", "{ fnx = 1; importer = 2; print(fnx + importer); } 0;", legacy=False)
+        new_output("-E", "{ fn = 1; print(fn); } 0;", legacy=False) == "SYNTAX ERROR\n"
+    )
+    assert (
+        new_output(
+            "-E", "{ fnx = 1; importer = 2; print(fnx + importer); } 0;", legacy=False
+        )
         == "3\n"
     )
 

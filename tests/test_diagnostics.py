@@ -92,7 +92,9 @@ def test_every_node_has_a_span_nested_in_its_parent(seed: int) -> None:
         assert 0 <= parent.span.start <= parent.span.end <= len(src)
         for ch in parent.children():
             assert ch.span is not None, ch
-            assert parent.span.start <= ch.span.start and ch.span.end <= parent.span.end, (
+            assert (
+                parent.span.start <= ch.span.start and ch.span.end <= parent.span.end
+            ), (
                 parent,
                 ch,
             )
@@ -123,7 +125,9 @@ def test_missing_semicolon_points_just_past_the_previous_token() -> None:
     assert d.notes == ["found '}' instead"]
 
 
-def test_missing_semicolon_at_a_line_break_is_reported_on_the_line_that_needs_it() -> None:
+def test_missing_semicolon_at_a_line_break_is_reported_on_the_line_that_needs_it() -> (
+    None
+):
     (d,) = syntax_errors("{\n  x = 1\n  y = 2;\n} 0;")
     assert (d.message, d.span.line, d.span.col) == ("expected ';'", 2, 8)
     text = render(d)

@@ -12,13 +12,17 @@ from .parser import parse
 BACKENDS = ("ast", "vm")
 
 
-def parse_program(text: str, name: str = "<input>", *, legacy: bool = False) -> ProgramNode:
+def parse_program(
+    text: str, name: str = "<input>", *, legacy: bool = False
+) -> ProgramNode:
     result: ProgramNode = parse(text, name, legacy=legacy)
     return result
 
 
 def link(
-    program: ProgramNode, origin: str | None = None, resolver: ModuleResolver | None = None
+    program: ProgramNode,
+    origin: str | None = None,
+    resolver: ModuleResolver | None = None,
 ) -> ProgramNode:
     return (resolver or ModuleResolver()).link(program, origin)
 
@@ -42,7 +46,9 @@ def run_program(
         from .compiler import compile_program
         from .vm import VM
 
-        return VM(out=out, tracer=tracer).run(compile_program(program, trace=tracer is not None))
+        return VM(out=out, tracer=tracer).run(
+            compile_program(program, trace=tracer is not None)
+        )
     raise ValueError(f"unknown backend {backend!r} (choose from {', '.join(BACKENDS)})")
 
 

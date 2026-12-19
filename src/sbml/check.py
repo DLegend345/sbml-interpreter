@@ -92,7 +92,9 @@ class Checker:
         self.diags: list[Diagnostic] = []
         self.functions = {f.name: f for f in program.fdefs}
         self.var_types: dict[str, frozenset[str]] = {}
-        self.assigned_in: dict[str, set[int]] = {}  # name -> ids of scopes that assign it
+        self.assigned_in: dict[
+            str, set[int]
+        ] = {}  # name -> ids of scopes that assign it
         self.reporting = False
         self._seen: set[tuple[int, int, str]] = set()
 
@@ -112,7 +114,9 @@ class Checker:
                 self.error(f"duplicate function {f.name}", f.span)
             seen_names.add(f.name)
         self.walk_program()
-        self.diags.sort(key=lambda d: (d.span.start if d.span else 0, d.severity != "error"))
+        self.diags.sort(
+            key=lambda d: (d.span.start if d.span else 0, d.severity != "error")
+        )
         return self.diags
 
     def walk_program(self) -> None:
@@ -134,7 +138,9 @@ class Checker:
                 self.var_types[name] = ANY
 
     # ------------------------------------------------------------ reporting
-    def _emit(self, severity: str, msg: str, span, notes: list[str] | None = None) -> None:
+    def _emit(
+        self, severity: str, msg: str, span, notes: list[str] | None = None
+    ) -> None:
         if not self.reporting:
             return
         key = (span.start if span else -1, span.end if span else -1, msg)
@@ -208,7 +214,11 @@ class Checker:
         if "any" in t or t == _ts("bool"):
             return
         if "bool" not in t:
-            self.error(f"non-boolean condition in {what}", cond.span, [f"this has type {_show(t)}"])
+            self.error(
+                f"non-boolean condition in {what}",
+                cond.span,
+                [f"this has type {_show(t)}"],
+            )
         else:
             self.warn(
                 f"condition in {what} may not be a boolean",
@@ -268,7 +278,9 @@ class Checker:
                     [f"possible types: {_show(t)}"],
                 )
             else:
-                self.error("not on non-bool", n.val.span, [f"operand has type {_show(t)}"])
+                self.error(
+                    "not on non-bool", n.val.span, [f"operand has type {_show(t)}"]
+                )
         return _ts("bool")
 
     def binary(self, n: BinaryNode, scope: Scope) -> frozenset[str]:
@@ -311,7 +323,9 @@ class Checker:
             self.warn(
                 "bool used as int",
                 n.span,
-                ["the baseline treats True/False as 1/0; `--check` flags it as a likely mistake"],
+                [
+                    "the baseline treats True/False as 1/0; `--check` flags it as a likely mistake"
+                ],
             )
         return frozenset(results) or ANY
 
@@ -331,12 +345,17 @@ class Checker:
             return ANY
         ok = _ts("list") if store else _ts("list", "str")
         if not (bt & ok):
-            msg = "cannot assign through non-list index" if store else "indexed non-list/non-string"
+            msg = (
+                "cannot assign through non-list index"
+                if store
+                else "indexed non-list/non-string"
+            )
             self.error(msg, n.base.span, [f"base has type {_show(bt)}"])
             return ANY
         if bt - ok:
             self.warn(
-                "indexing a value that may not be a list" + ("" if store else " or string"),
+                "indexing a value that may not be a list"
+                + ("" if store else " or string"),
                 n.base.span,
                 [f"possible types: {_show(bt)}"],
             )
@@ -349,7 +368,11 @@ class Checker:
         if not isinstance(callee, VarNode):
             ct = self.expr(callee, scope)
             if "any" not in ct and "fn" not in ct:
-                self.error("value is not callable", callee.span, [f"callee has type {_show(ct)}"])
+                self.error(
+                    "value is not callable",
+                    callee.span,
+                    [f"callee has type {_show(ct)}"],
+                )
             return ANY
         shadowed = scope.sees(callee.name)
         f = self.functions.get(callee.name)
@@ -380,7 +403,10 @@ def _stmts(body: Node):
         stack.extend(
             c
             for c in n.children()
-            if isinstance(c, (BlockNode, AssignNode, IfNode, WhileNode, FunctionDefNode, PrintNode))
+            if isinstance(
+                c,
+                (BlockNode, AssignNode, IfNode, WhileNode, FunctionDefNode, PrintNode),
+            )
         )
 
 

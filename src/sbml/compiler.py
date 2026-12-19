@@ -57,7 +57,8 @@ class Compiler:
 
     def compile_program(self, program: ProgramNode) -> CompiledProgram:
         functions = [
-            FuncDef(f.name, f.params, self.function_code(f), f.span) for f in program.fdefs
+            FuncDef(f.name, f.params, self.function_code(f), f.span)
+            for f in program.fdefs
         ]
         main = Code("<main>", ())
         e = _Emitter(main)
@@ -77,7 +78,13 @@ class Compiler:
     # ------------------------------------------------------------ expressions
     def expr(self, n: Node, e: _Emitter) -> None:
         if isinstance(n, (NumberNode, StringNode, BooleanNode)):
-            value = n.x if isinstance(n, NumberNode) else n.s if isinstance(n, StringNode) else n.b
+            value = (
+                n.x
+                if isinstance(n, NumberNode)
+                else n.s
+                if isinstance(n, StringNode)
+                else n.b
+            )
             e.emit(Op.CONST, value, n.span)
         elif isinstance(n, VarNode):
             e.emit(Op.LOAD, n.name, n.span)

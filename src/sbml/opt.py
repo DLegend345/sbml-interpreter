@@ -90,14 +90,18 @@ class Optimizer:
     def __init__(self, passes: tuple[str, ...] = ALL_PASSES) -> None:
         unknown = set(passes) - set(ALL_PASSES)
         if unknown:
-            raise ValueError(f"unknown optimization pass(es): {', '.join(sorted(unknown))}")
+            raise ValueError(
+                f"unknown optimization pass(es): {', '.join(sorted(unknown))}"
+            )
         self.passes = passes
         self.stats = {"folded": 0, "dead_branches": 0, "blocks_flattened": 0, "cse": 0}
         self._tmp = 0
 
     def run(self, program: ProgramNode) -> ProgramNode:
         node: Node = program
-        for _ in range(4):  # fold and dead-branch feed each other; converges in 1-2 rounds
+        for _ in range(
+            4
+        ):  # fold and dead-branch feed each other; converges in 1-2 rounds
             before = node
             if "fold" in self.passes:
                 node = self.fold(node)
@@ -147,7 +151,9 @@ class Optimizer:
                 if lv is (n.op == "orelse"):
                     self.stats["folded"] += 1
                     return BooleanNode(lv, span=n.span)
-                if isinstance(n.r, BooleanNode):  # `True andalso b` / `False orelse b` is just b
+                if isinstance(
+                    n.r, BooleanNode
+                ):  # `True andalso b` / `False orelse b` is just b
                     self.stats["folded"] += 1
                     return BooleanNode(n.r.b, span=n.span)
             return n
@@ -171,7 +177,11 @@ class Optimizer:
             if n.cond.b:
                 return n.tblock
             return n.eblock if n.eblock is not None else BlockNode((), span=n.span)
-        if isinstance(n, WhileNode) and isinstance(n.cond, BooleanNode) and not n.cond.b:
+        if (
+            isinstance(n, WhileNode)
+            and isinstance(n.cond, BooleanNode)
+            and not n.cond.b
+        ):
             self.stats["dead_branches"] += 1
             return BlockNode((), span=n.span)
         if isinstance(n, BlockNode):
@@ -220,7 +230,10 @@ class Optimizer:
             seen = [False]
 
             def rewrite(
-                x: Node, target: Node = target, name: str = name, seen: list[bool] = seen
+                x: Node,
+                target: Node = target,
+                name: str = name,
+                seen: list[bool] = seen,
             ) -> Node:
                 if x == target and _pure(x):
                     if seen[0]:

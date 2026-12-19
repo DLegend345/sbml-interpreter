@@ -24,12 +24,16 @@ def test_unregistered_types_are_not_indexable() -> None:
 
 
 def test_registering_a_type_makes_it_indexable_read_only(restore_protocols) -> None:  # type: ignore[no-untyped-def]
-    ops.register_index_protocol(tuple, get=ops._seq_get)  # an immutable sequence: no setter
+    ops.register_index_protocol(
+        tuple, get=ops._seq_get
+    )  # an immutable sequence: no setter
     assert ops.index_get((10, 20), 1) == 20
     with pytest.raises(SBMLRuntimeError, match="index out of bounds"):
         ops.index_get((10, 20), 2)
     with pytest.raises(SBMLRuntimeError, match="cannot assign through non-list index"):
-        ops.index_set((10, 20), 0, 99)  # immutability falls out of "no setter registered"
+        ops.index_set(
+            (10, 20), 0, 99
+        )  # immutability falls out of "no setter registered"
 
 
 def test_pow_and_repeat_guards_turn_hangs_into_errors() -> None:

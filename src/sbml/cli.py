@@ -35,9 +35,14 @@ def build_arg_parser() -> argparse.ArgumentParser:
     g = ap.add_argument_group(
         "legacy-compatible modes (plain 'SYNTAX ERROR'/'SEMANTIC ERROR' output)"
     )
-    g.add_argument("-E", dest="legacy_eval", action="store_true", help="evaluate, baseline style")
     g.add_argument(
-        "-P", dest="legacy_print", action="store_true", help="print the AST, baseline style"
+        "-E", dest="legacy_eval", action="store_true", help="evaluate, baseline style"
+    )
+    g.add_argument(
+        "-P",
+        dest="legacy_print",
+        action="store_true",
+        help="print the AST, baseline style",
     )
     g.add_argument(
         "--legacy",
@@ -47,20 +52,37 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="strict baseline front end: inverted precedence table, fused minus, no extensions",
     )
     g = ap.add_argument_group("inspection")
-    g.add_argument("--dump-tokens", action="store_true", help="print tokens with line:col and exit")
-    g.add_argument("--dump-ast", action="store_true", help="print the AST and exit")
-    g.add_argument("--spans", action="store_true", help="annotate --dump-ast with source spans")
-    g.add_argument("--check", action="store_true", help="gradual type check; do not run")
-    g.add_argument("--dump-bytecode", action="store_true", help="print compiled bytecode and exit")
-    g = ap.add_argument_group("execution")
-    g.add_argument("--backend", choices=BACKENDS, default="ast", help="execution backend")
-    g.add_argument("--opt", action="store_true", help="run optimization passes before executing")
     g.add_argument(
-        "--show-opt", action="store_true", help="print the AST before/after --opt and exit"
+        "--dump-tokens", action="store_true", help="print tokens with line:col and exit"
+    )
+    g.add_argument("--dump-ast", action="store_true", help="print the AST and exit")
+    g.add_argument(
+        "--spans", action="store_true", help="annotate --dump-ast with source spans"
+    )
+    g.add_argument(
+        "--check", action="store_true", help="gradual type check; do not run"
+    )
+    g.add_argument(
+        "--dump-bytecode", action="store_true", help="print compiled bytecode and exit"
+    )
+    g = ap.add_argument_group("execution")
+    g.add_argument(
+        "--backend", choices=BACKENDS, default="ast", help="execution backend"
+    )
+    g.add_argument(
+        "--opt", action="store_true", help="run optimization passes before executing"
+    )
+    g.add_argument(
+        "--show-opt",
+        action="store_true",
+        help="print the AST before/after --opt and exit",
     )
     g.add_argument("--trace", action="store_true", help="trace execution to stderr")
     g.add_argument(
-        "-i", "--interactive", action="store_true", help="enter the REPL after running FILE"
+        "-i",
+        "--interactive",
+        action="store_true",
+        help="enter the REPL after running FILE",
     )
     ap.add_argument("--version", action="version", version=f"sbml {__version__}")
     return ap
@@ -77,7 +99,9 @@ def _read(path: str) -> str:
         return fh.read()
 
 
-def _frontend(args: argparse.Namespace, text: str, name: str, err: Any) -> ProgramNode | None:
+def _frontend(
+    args: argparse.Namespace, text: str, name: str, err: Any
+) -> ProgramNode | None:
     try:
         return parse_program(text, name, legacy=args.legacy)
     except SBMLSyntaxError as e:
@@ -102,14 +126,19 @@ def main(argv: list[str] | None = None) -> int:
         text = _read(args.file)
     except OSError as e:
         if args.legacy_eval or args.legacy_print:
-            print("SYNTAX ERROR", file=out)  # The baseline reported unreadable files this way
+            print(
+                "SYNTAX ERROR", file=out
+            )  # The baseline reported unreadable files this way
             return EXIT_OK
         print(f"sbml: cannot read {args.file}: {e.strerror}", file=err)
         return EXIT_NOINPUT
 
     if args.legacy_eval or args.legacy_print:
         run_legacy(
-            "-P" if args.legacy_print else "-E", text, legacy=args.legacy, backend=args.backend
+            "-P" if args.legacy_print else "-E",
+            text,
+            legacy=args.legacy,
+            backend=args.backend,
         )
         return EXIT_OK
 

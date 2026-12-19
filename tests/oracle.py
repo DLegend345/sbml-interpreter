@@ -30,7 +30,10 @@ def _load():
             shutil.copy(f, tmp)
         sys.path.insert(0, str(tmp))
         # The baseline parser prints "Generating LALR tables" on first build; swallow it.
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        with (
+            contextlib.redirect_stdout(io.StringIO()),
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
             _main = importlib.import_module("sbml_main")
     return _main
 
@@ -38,7 +41,9 @@ def _load():
 def run_reference(mode: str, program: str) -> str:
     """Return exactly what ``python sbml_main.py <mode> file`` prints for ``program``."""
     main = _load()
-    with tempfile.NamedTemporaryFile("w", suffix=".sbml", delete=False, encoding="utf-8") as fh:
+    with tempfile.NamedTemporaryFile(
+        "w", suffix=".sbml", delete=False, encoding="utf-8"
+    ) as fh:
         fh.write(program)
         path = fh.name
     buf = io.StringIO()

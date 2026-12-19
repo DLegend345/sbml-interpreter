@@ -51,15 +51,17 @@ def _depth(text: str) -> int:
 def _setup_history(path: str) -> None:
     try:
         import readline
-    except ImportError:  # e.g. Windows without pyreadline: history simply is not available
+    except (
+        ImportError
+    ):  # e.g. Windows without pyreadline: history simply is not available
         return
     with contextlib.suppress(OSError):
-        readline.read_history_file(path)
-    readline.set_history_length(1000)
+        readline.read_history_file(path)  # type: ignore[attr-defined]
+    readline.set_history_length(1000)  # type: ignore[attr-defined]
 
     def save_history() -> None:
         with contextlib.suppress(OSError):
-            readline.write_history_file(path)
+            readline.write_history_file(path)  # type: ignore[attr-defined]
 
     atexit.register(save_history)
 
@@ -88,7 +90,9 @@ class Repl:
         return f"<repl:{self.counter}>"
 
     def _report(self, err: SBMLError) -> None:
-        diags = err.diagnostics if isinstance(err, SBMLSyntaxError) else [err.diagnostic()]
+        diags = (
+            err.diagnostics if isinstance(err, SBMLSyntaxError) else [err.diagnostic()]
+        )
         for d in diags:
             print(render(d), file=self.err)
 

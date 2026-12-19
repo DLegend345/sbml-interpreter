@@ -45,7 +45,11 @@ class ModuleResolver:
             return fh.read()
 
     def _label(self, canon: str) -> str:
-        return posixpath.basename(canon) if self.files is not None else os.path.basename(canon)
+        return (
+            posixpath.basename(canon)
+            if self.files is not None
+            else os.path.basename(canon)
+        )
 
     # -- linking
     def link(self, program: ProgramNode, origin: str | None = None) -> ProgramNode:
@@ -63,14 +67,17 @@ class ModuleResolver:
                 self._stack.pop()
         return replace(program, fdefs=deps + program.fdefs, imports=())
 
-    def _imports_of(self, program: ProgramNode, origin: str | None) -> tuple[FunctionDefNode, ...]:
+    def _imports_of(
+        self, program: ProgramNode, origin: str | None
+    ) -> tuple[FunctionDefNode, ...]:
         out: list[FunctionDefNode] = []
         for imp in program.imports:
             canon = self._canon(imp.path, origin)
             if canon in self._stack:
                 chain = [*self._stack[self._stack.index(canon) :], canon]
                 raise SBMLImportError(
-                    "import cycle: " + " -> ".join(self._label(c) for c in chain), imp.span
+                    "import cycle: " + " -> ".join(self._label(c) for c in chain),
+                    imp.span,
                 )
             for f in self._load(canon, imp):
                 if f not in out:  # diamond import: same function object seen twice
@@ -84,7 +91,8 @@ class ModuleResolver:
             text = self._read(canon)
         except (OSError, KeyError):
             raise SBMLImportError(
-                f"cannot import {self._label(canon)!r}: file not found", getattr(imp, "span", None)
+                f"cannot import {self._label(canon)!r}: file not found",
+                getattr(imp, "span", None),
             ) from None
         module = parse(text, canon, legacy=self.legacy)
         self._stack.append(canon)

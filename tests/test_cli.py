@@ -93,7 +93,11 @@ def test_trace_goes_to_stderr_and_does_not_touch_stdout(capsys, src) -> None:  #
 # ---------------------------------------------------------------- Legacy compatibility flags
 def test_legacy_flags_use_plain_error_words(capsys, src) -> None:  # type: ignore[no-untyped-def]
     assert run_cli(capsys, "-E", src("{ print(x); } 0;")) == (0, "SEMANTIC ERROR\n", "")
-    assert run_cli(capsys, "-E", src("{ print(; } 0;", "b.sbml")) == (0, "SYNTAX ERROR\n", "")
+    assert run_cli(capsys, "-E", src("{ print(; } 0;", "b.sbml")) == (
+        0,
+        "SYNTAX ERROR\n",
+        "",
+    )
     assert run_cli(capsys, "-E", "/nope.sbml") == (0, "SYNTAX ERROR\n", "")
 
 
@@ -105,7 +109,10 @@ def test_legacy_strict_flag_restores_inverted_precedence(capsys, src) -> None:  
 
 @pytest.mark.parametrize("backend", BACKENDS)
 def test_backend_flag(capsys, src, backend: str) -> None:  # type: ignore[no-untyped-def]
-    assert run_cli(capsys, "--backend", backend, src("{ print(6 * 7); } 0;"))[:2] == (0, "42\n")
+    assert run_cli(capsys, "--backend", backend, src("{ print(6 * 7); } 0;"))[:2] == (
+        0,
+        "42\n",
+    )
 
 
 # ---------------------------------------------------------------- REPL
@@ -185,8 +192,11 @@ def test_repl_history_is_actually_written_at_exit(tmp_path, monkeypatch) -> None
     hooks[0]()
     assert path.exists()
     readline.clear_history()
-    readline.read_history_file(str(path))  # round-trip: the on-disk escaping is readline's own
+    readline.read_history_file(
+        str(path)
+    )  # round-trip: the on-disk escaping is readline's own
     items = [
-        readline.get_history_item(i) for i in range(1, readline.get_current_history_length() + 1)
+        readline.get_history_item(i)
+        for i in range(1, readline.get_current_history_length() + 1)
     ]
     assert "x = 1" in items

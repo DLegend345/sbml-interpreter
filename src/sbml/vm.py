@@ -20,7 +20,10 @@ from .interp import Tracer, describe_stmt
 
 class VM:
     def __init__(
-        self, out: Any = None, tracer: Tracer | None = None, max_depth: int = MAX_CALL_DEPTH
+        self,
+        out: Any = None,
+        tracer: Tracer | None = None,
+        max_depth: int = MAX_CALL_DEPTH,
     ):
         self.out = out
         self.tracer = tracer
@@ -40,7 +43,9 @@ class VM:
         try:
             return self.exec(prog.main, self.globals)
         except RecursionError:
-            raise SBMLRuntimeError("stack overflow (expression nested too deeply)") from None
+            raise SBMLRuntimeError(
+                "stack overflow (expression nested too deeply)"
+            ) from None
 
     # ------------------------------------------------------------ calls
     def call(self, fn: Any, args: list[Any], span: Any) -> Any:
@@ -54,7 +59,9 @@ class VM:
                     f"(expected {len(fn.params)}, got {len(args)})"
                 )
             if self.depth >= self.max_depth:
-                raise SBMLRuntimeError(f"maximum call depth ({self.max_depth}) exceeded")
+                raise SBMLRuntimeError(
+                    f"maximum call depth ({self.max_depth}) exceeded"
+                )
         except SBMLRuntimeError as e:
             raise e.at(span) from None
         frame = Scope(fn.env)
@@ -174,8 +181,17 @@ class VM:
 # Opcodes as module-level ints: a global load plus an int compare is the cheapest dispatch
 # CPython offers without a computed goto.
 LOAD, CONST, BINARY, STORE = int(Op.LOAD), int(Op.CONST), int(Op.BINARY), int(Op.STORE)
-JUMP_IF_FALSE, CHECK_BOOL, JUMP = int(Op.JUMP_IF_FALSE), int(Op.CHECK_BOOL), int(Op.JUMP)
-INDEX, RESOLVE, CALL, RETURN = int(Op.INDEX), int(Op.RESOLVE), int(Op.CALL), int(Op.RETURN)
+JUMP_IF_FALSE, CHECK_BOOL, JUMP = (
+    int(Op.JUMP_IF_FALSE),
+    int(Op.CHECK_BOOL),
+    int(Op.JUMP),
+)
+INDEX, RESOLVE, CALL, RETURN = (
+    int(Op.INDEX),
+    int(Op.RESOLVE),
+    int(Op.CALL),
+    int(Op.RETURN),
+)
 PRINT, UNARY, JUMP_KEEP, STORE_INDEX = (
     int(Op.PRINT),
     int(Op.UNARY),

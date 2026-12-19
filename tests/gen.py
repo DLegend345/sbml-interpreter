@@ -21,7 +21,9 @@ class Gen:
     def __init__(self, rng: Any, closures: bool = False, wild: float = 0.05):
         self.rng = rng
         self.closures = closures
-        self.wild = wild  # probability of deliberately ill-typed pieces (exercise error paths)
+        self.wild = (
+            wild  # probability of deliberately ill-typed pieces (exercise error paths)
+        )
         self.loop_id = 0
         self.nfuncs = 0
         self.funcs: list[tuple[str, int]] = []
@@ -34,7 +36,9 @@ class Gen:
     def int_expr(self, d: int = 3) -> str:
         r = self.rng
         if d <= 0 or r.random() < 0.25:
-            return r.choice([str(r.randint(0, 9)), self.ivar(), f"({-r.randint(1, 9)})", "xs[1]"])
+            return r.choice(
+                [str(r.randint(0, 9)), self.ivar(), f"({-r.randint(1, 9)})", "xs[1]"]
+            )
         k = r.random()
         if k < 0.55:
             op = r.choice(ARITH)
@@ -45,19 +49,29 @@ class Gen:
         if k < 0.65:
             return f"({self.int_expr(d - 1)}) ^ (({self.int_expr(d - 1)}) mod 4)"
         if k < 0.75:
-            return f"xs[({self.int_expr(d - 1)}) mod 3]" if r.random() >= self.wild else "xs[7]"
+            return (
+                f"xs[({self.int_expr(d - 1)}) mod 3]"
+                if r.random() >= self.wild
+                else "xs[7]"
+            )
         if k < 0.85 and self.funcs:
             name, n = r.choice(self.funcs)
             return f"{name}(" + ", ".join(self.int_expr(d - 1) for _ in range(n)) + ")"
         if k < 0.9 and self.wild:
-            return r.choice(["True", "'a'", "[1]", "(1 < 2)"])  # type confusion on purpose
+            return r.choice(
+                ["True", "'a'", "[1]", "(1 < 2)"]
+            )  # type confusion on purpose
         return f"({self.int_expr(d - 1)})"
 
     def bool_expr(self, d: int = 3) -> str:
         r = self.rng
         if d <= 0 or r.random() < 0.2:
             return r.choice(
-                ["True", "False", f"({self.int_expr(1)} {r.choice(CMP)} {self.int_expr(1)})"]
+                [
+                    "True",
+                    "False",
+                    f"({self.int_expr(1)} {r.choice(CMP)} {self.int_expr(1)})",
+                ]
             )
         k = r.random()
         if k < 0.4:
@@ -71,7 +85,15 @@ class Gen:
     def value_expr(self) -> str:
         r = self.rng
         return r.choice(
-            [self.int_expr(), self.bool_expr(), "s + 'c'", "xs + [4]", "xs * 2", "[xs, s]", "s * 2"]
+            [
+                self.int_expr(),
+                self.bool_expr(),
+                "s + 'c'",
+                "xs + [4]",
+                "xs * 2",
+                "[xs, s]",
+                "s * 2",
+            ]
         )
 
     # ------------------------------------------------------------ statements
@@ -90,9 +112,7 @@ class Gen:
         if d > 0 and k < 0.82:
             self.loop_id += 1
             v = f"i{self.loop_id}"
-            return (
-                f"{v} = 0; while ({v} < {r.randint(0, 3)}) {{ {self.block(d - 1)} {v} = {v} + 1; }}"
-            )
+            return f"{v} = 0; while ({v} < {r.randint(0, 3)}) {{ {self.block(d - 1)} {v} = {v} + 1; }}"
         if self.closures and d > 0 and k < 0.92:
             return self.closure_stmt(d)
         return f"print({self.int_expr()});"
@@ -123,7 +143,9 @@ class Gen:
             params = ["a", "b"][:n]
             saved = self.locals_
             self.locals_ = list(params) + ["t"]
-            body = f"t = {self.int_expr(2)}; " + (self.stmt(0) if self.rng.random() < 0.3 else "")
+            body = f"t = {self.int_expr(2)}; " + (
+                self.stmt(0) if self.rng.random() < 0.3 else ""
+            )
             ret = self.int_expr(2)
             self.locals_ = saved
             name = f"f{i}"
@@ -147,7 +169,9 @@ class Gen:
             callee = ""
             if self.funcs and self.rng.random() < 0.5:
                 cn, cnum = self.rng.choice(self.funcs)
-                callee = f" {ops} {cn}(" + ", ".join(params[0] for _ in range(cnum)) + ")"
+                callee = (
+                    f" {ops} {cn}(" + ", ".join(params[0] for _ in range(cnum)) + ")"
+                )
             body_stmt = "t = a + 1;" if self.rng.random() < 0.7 else "t = a * a;"
             ret = f"t {ops} {params[-1]}{callee}"
             text.append(f"fun f{i}({', '.join(params)}) = {{ {body_stmt} }} {ret};")

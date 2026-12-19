@@ -11,12 +11,12 @@ from .diagnostics import (
 )
 
 __all__ = [
-    "__version__",
     "SBMLError",
     "SBMLImportError",
     "SBMLRuntimeError",
     "SBMLSyntaxError",
+    "__version__",
+    "link",
     "parse_program",
     "run_program",
-    "link",
 ]

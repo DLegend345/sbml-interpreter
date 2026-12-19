@@ -56,9 +56,9 @@ def prop(fn: Callable[[Any], None]) -> Any:
     """Run ``fn(rng)`` under Hypothesis if available, else over fixed seeds."""
     if HAVE_HYPOTHESIS:
         wrapped = given(st.randoms(use_true_random=False))(fn)
-        return settings(max_examples=200, deadline=None, suppress_health_check=list(HealthCheck))(
-            wrapped
-        )
+        return settings(
+            max_examples=200, deadline=None, suppress_health_check=list(HealthCheck)
+        )(wrapped)
 
     @functools.wraps(fn)
     def run_seed(seed: int) -> None:
@@ -104,7 +104,9 @@ def random_tree(rng: Any, depth: int) -> Node:
     k = rng.random()
     if k < 0.62:
         return BinaryNode(
-            rng.choice(sorted(BIN_PREC)), random_tree(rng, depth - 1), random_tree(rng, depth - 1)
+            rng.choice(sorted(BIN_PREC)),
+            random_tree(rng, depth - 1),
+            random_tree(rng, depth - 1),
         )
     if k < 0.72:
         return UnaryNode("not", random_tree(rng, depth - 1))
@@ -112,10 +114,13 @@ def random_tree(rng: Any, depth: int) -> Node:
         return IndexNode(random_tree(rng, depth - 1), random_tree(rng, depth - 1))
     if k < 0.9:
         return FunctionCallNode(
-            VarNode("f"), tuple(random_tree(rng, depth - 1) for _ in range(rng.randint(0, 2)))
+            VarNode("f"),
+            tuple(random_tree(rng, depth - 1) for _ in range(rng.randint(0, 2))),
         )
     if k < 0.95:
-        return ListNode(tuple(random_tree(rng, depth - 1) for _ in range(rng.randint(0, 3))))
+        return ListNode(
+            tuple(random_tree(rng, depth - 1) for _ in range(rng.randint(0, 3)))
+        )
     return LambdaNode(("x",), random_tree(rng, depth - 1))
 
 
@@ -137,8 +142,12 @@ def minimal(n: Node) -> str:
 
     if isinstance(n, BinaryNode):
         p = BIN_PREC[n.op]
-        left_paren = prec(n.l) < p or (prec(n.l) == p and (p in NONASSOC or p in RIGHT_ASSOC))
-        right_paren = prec(n.r) < p or (prec(n.r) == p and (p in NONASSOC or p not in RIGHT_ASSOC))
+        left_paren = prec(n.l) < p or (
+            prec(n.l) == p and (p in NONASSOC or p in RIGHT_ASSOC)
+        )
+        right_paren = prec(n.r) < p or (
+            prec(n.r) == p and (p in NONASSOC or p not in RIGHT_ASSOC)
+        )
         return f"{wrap(n.l, left_paren)} {n.op} {wrap(n.r, right_paren)}"
     if isinstance(n, UnaryNode):
         return f"not {wrap(n.val, prec(n.val) < ATOM_PREC)}"
@@ -150,7 +159,11 @@ def minimal(n: Node) -> str:
         return "[" + ", ".join(minimal(i) for i in n.items) + "]"
     if isinstance(n, LambdaNode):
         return f"fn(x) => {minimal(n.body)}"
-    return unparse_expr(n).strip("()") if isinstance(n, NumberNode) and n.x < 0 else unparse_expr(n)
+    return (
+        unparse_expr(n).strip("()")
+        if isinstance(n, NumberNode) and n.x < 0
+        else unparse_expr(n)
+    )
 
 
 def parse_expr(text: str) -> Node:
@@ -183,8 +196,14 @@ def test_left_associativity_of_additive_and_multiplicative_chains(rng: Any) -> N
     ops = [rng.choice(["+", "-"]) for _ in range(rng.randint(2, 6))]
     text = "1" + "".join(f" {o} {i + 2}" for i, o in enumerate(ops))
     tree = parse_expr(text)
-    for o in reversed(ops):  # the *last* operator must be the root of a left-leaning chain
-        assert isinstance(tree, BinaryNode) and tree.op == o and isinstance(tree.r, NumberNode)
+    for o in reversed(
+        ops
+    ):  # the *last* operator must be the root of a left-leaning chain
+        assert (
+            isinstance(tree, BinaryNode)
+            and tree.op == o
+            and isinstance(tree.r, NumberNode)
+        )
         tree = tree.l
     assert tree == NumberNode(1)
 
@@ -194,7 +213,11 @@ def test_power_is_right_associative_and_binds_tighter_than_times(rng: Any) -> No
     n = rng.randint(2, 5)
     tree = parse_expr(" ^ ".join(str(i + 1) for i in range(n)))
     for i in range(n - 1):
-        assert isinstance(tree, BinaryNode) and tree.op == "^" and tree.l == NumberNode(i + 1)
+        assert (
+            isinstance(tree, BinaryNode)
+            and tree.op == "^"
+            and tree.l == NumberNode(i + 1)
+        )
         tree = tree.r
     mixed = parse_expr("1 * 2 ^ 3 * 4")
     assert mixed == BinaryNode(
@@ -244,11 +267,17 @@ def mutate(rng: Any, src: str) -> str:
 
 
 @prop
-def test_garbage_input_only_ever_raises_a_syntax_error_with_valid_spans(rng: Any) -> None:
+def test_garbage_input_only_ever_raises_a_syntax_error_with_valid_spans(
+    rng: Any,
+) -> None:
     src = (
         mutate(rng, gen_program(rng, closures=True))
         if rng.random() < 0.7
-        else ("{ " + " ".join(rng.choice(SOUP) for _ in range(rng.randint(0, 16))) + " } 0;")
+        else (
+            "{ "
+            + " ".join(rng.choice(SOUP) for _ in range(rng.randint(0, 16)))
+            + " } 0;"
+        )
     )
     toks, _ = tokenize(src)  # the lexer itself must never raise
     assert all(0 <= t.span.start <= t.span.end <= len(src) for t in toks)
@@ -267,4 +296,6 @@ def test_optimizer_preserves_behaviour_on_random_programs(rng: Any) -> None:
     src = gen_program(rng, closures=rng.random() < 0.5)
     a = execute(src, "ast")
     b = execute(src, "ast", optimize=True)
-    assert (a[0], a[2], a[1] and a[1].message) == (b[0], b[2], b[1] and b[1].message), src
+    assert (a[0], a[2], a[1] and a[1].message) == (b[0], b[2], b[1] and b[1].message), (
+        src
+    )

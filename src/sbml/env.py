@@ -55,7 +55,9 @@ class Closure:
 
     __slots__ = ("env", "name", "params", "proto")
 
-    def __init__(self, name: str | None, params: tuple[str, ...], proto: Any, env: Scope | None):
+    def __init__(
+        self, name: str | None, params: tuple[str, ...], proto: Any, env: Scope | None
+    ):
         self.name = name
         self.params = params
         self.proto = proto

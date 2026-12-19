@@ -114,7 +114,11 @@ def disassemble(prog: CompiledProgram) -> str:
         for i, ins in enumerate(code.instrs):
             if ins.op is Op.TRACE:
                 continue  # trace hooks are noise in a listing
-            loc = f"{ins.span.line}:{ins.span.col}" if ins.span and ins.span.source else ""
+            loc = (
+                f"{ins.span.line}:{ins.span.col}"
+                if ins.span and ins.span.source
+                else ""
+            )
             out.append(f"{i:4}  {loc:>7}  {ins.op.name:<14}{_fmt_arg(ins)}")
             if ins.op is Op.MAKE_FUNC:
                 seen.append((f"{title}.{ins.arg[0] or '<lambda>'}", ins.arg[2]))

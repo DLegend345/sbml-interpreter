@@ -32,7 +32,12 @@ from .nodes import (
 
 
 def _string(s: str) -> str:
-    esc = s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t")
+    esc = (
+        s.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\n", "\\n")
+        .replace("\t", "\\t")
+    )
     return f'"{esc}"'
 
 
@@ -90,7 +95,11 @@ def stmt(n: Node, ind: int = 0) -> list[str]:
 
 
 def unparse(program: ProgramNode) -> str:
-    lines = [f"import {_string(i.path)};" for i in program.imports if isinstance(i, ImportNode)]
+    lines = [
+        f"import {_string(i.path)};"
+        for i in program.imports
+        if isinstance(i, ImportNode)
+    ]
     for f in program.fdefs:
         lines += stmt(f)
     lines += ["{", *body(program.main_block, 1), f"}} {expr(program.main_expr)};"]

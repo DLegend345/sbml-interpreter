@@ -38,7 +38,8 @@ def test_import_brings_in_functions_and_ignores_the_module_main(backend: str) ->
 def test_transitive_imports_and_relative_paths(backend: str) -> None:
     files = {
         "app/util/base.sbml": "fun one() = { } 1;" + MAIN_ONLY,
-        "app/util/more.sbml": "import 'base.sbml'; fun two() = { } one() + 1;" + MAIN_ONLY,
+        "app/util/more.sbml": "import 'base.sbml'; fun two() = { } one() + 1;"
+        + MAIN_ONLY,
         "app/main.sbml": "import 'util/more.sbml'; { print(two()); print(one()); } 0;",
     }
     assert run(files, "app/main.sbml", backend) == "2\n1\n"
@@ -59,7 +60,10 @@ def test_diamond_import_loads_each_module_once() -> None:
     [
         ({"a.sbml": "import 'a.sbml';" + MAIN_ONLY}, "a.sbml", "a.sbml -> a.sbml"),
         (
-            {"a.sbml": "import 'b.sbml';" + MAIN_ONLY, "b.sbml": "import 'a.sbml';" + MAIN_ONLY},
+            {
+                "a.sbml": "import 'b.sbml';" + MAIN_ONLY,
+                "b.sbml": "import 'a.sbml';" + MAIN_ONLY,
+            },
             "a.sbml",
             "a.sbml -> b.sbml -> a.sbml",
         ),
@@ -90,7 +94,10 @@ def test_missing_module() -> None:
 
 
 def test_syntax_error_inside_module_names_the_module() -> None:
-    files = {"lib.sbml": "fun f( = { } 1;" + MAIN_ONLY, "a.sbml": "import 'lib.sbml'; { } 0;"}
+    files = {
+        "lib.sbml": "fun f( = { } 1;" + MAIN_ONLY,
+        "a.sbml": "import 'lib.sbml'; { } 0;",
+    }
     with pytest.raises(SBMLSyntaxError) as ei:
         run(files, "a.sbml")
     assert ei.value.span.source.name == "lib.sbml"

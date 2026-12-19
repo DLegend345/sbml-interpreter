@@ -105,7 +105,9 @@ class Interpreter:
             self.eval(program.main_block, self.globals)
             return self.eval(program.main_expr, self.globals)
         except RecursionError:
-            raise SBMLRuntimeError("stack overflow (expression nested too deeply)") from None
+            raise SBMLRuntimeError(
+                "stack overflow (expression nested too deeply)"
+            ) from None
 
     def eval(self, node: Node, scope: Scope) -> Any:
         fn = self._dispatch.get(type(node))
@@ -207,7 +209,9 @@ class Interpreter:
                     f"(expected {len(fn.params)}, got {len(args)})"
                 )
             if self.depth >= self.max_depth:
-                raise SBMLRuntimeError(f"maximum call depth ({self.max_depth}) exceeded")
+                raise SBMLRuntimeError(
+                    f"maximum call depth ({self.max_depth}) exceeded"
+                )
         except SBMLRuntimeError as e:
             raise e.at(site.span) from None
         frame = Scope(fn.env)

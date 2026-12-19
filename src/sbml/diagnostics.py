@@ -25,7 +25,9 @@ class SBMLError(Exception):
 
     kind = "error"
 
-    def __init__(self, message: str, span: Span | None = None, notes: list[str] | None = None):
+    def __init__(
+        self, message: str, span: Span | None = None, notes: list[str] | None = None
+    ):
         super().__init__(message)
         self.message = message
         self.span = span
@@ -40,7 +42,12 @@ class SBMLError(Exception):
 
     def diagnostic(self) -> Diagnostic:
         return Diagnostic(
-            "error", self.kind, self.message, self.span, list(self.notes), list(self.frames)
+            "error",
+            self.kind,
+            self.message,
+            self.span,
+            list(self.notes),
+            list(self.frames),
         )
 
 

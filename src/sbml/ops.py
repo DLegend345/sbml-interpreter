@@ -139,7 +139,7 @@ _INDEX_SET: dict[type, Callable[[Any, int, Any], None]] = {}
 def register_index_protocol(
     typ: type,
     get: Callable[[Any, int], Any] | None = None,
-    set: Callable[[Any, int, Any], None] | None = None,  # noqa: A002
+    set: Callable[[Any, int, Any], None] | None = None,
 ) -> None:
     """Teach ``a[i]`` / ``a[i] = v`` about a new value type (e.g. tuple, dict)."""
     if get is not None:

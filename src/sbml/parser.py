@@ -23,7 +23,7 @@ import sys
 from types import SimpleNamespace
 from typing import Any
 
-import ply.yacc as yacc
+from ply import yacc
 from ply.lex import LexToken
 
 from .diagnostics import Diagnostic, SBMLSyntaxError
@@ -78,7 +78,9 @@ PRECEDENCE_LEGACY = (
     ("left", "ORELSE"),
 )
 
-precedence: tuple[Any, ...] = PRECEDENCE_STANDARD  # rebound by build_parser before yacc runs
+precedence: tuple[Any, ...] = (
+    PRECEDENCE_STANDARD  # rebound by build_parser before yacc runs
+)
 
 # ---------------------------------------------------------------- helpers
 _state = SimpleNamespace(source=None, parser=None, stream=None, pdiags=[])
@@ -454,7 +456,9 @@ def p_error(tok):
         end = len(source.text.rstrip())
         span = Span(end, end, source)
         msg = "unexpected end of input"
-        notes = ["the program ends before it is complete (unclosed '{' or missing ';'?)"]
+        notes = [
+            "the program ends before it is complete (unclosed '{' or missing ';'?)"
+        ]
     else:
         span = tok.span
         msg = f"unexpected {_describe(tok)}"
@@ -515,7 +519,12 @@ def parse(
     lex_diags: list[Diagnostic] = []
     parser = get_parser(legacy)
     stream = TokenStream(source, lex_diags, _ENTRY[entry], legacy=legacy)
-    _state.source, _state.parser, _state.stream, _state.pdiags = source, parser, stream, []
+    _state.source, _state.parser, _state.stream, _state.pdiags = (
+        source,
+        parser,
+        stream,
+        [],
+    )
     result = parser.parse(lexer=stream)
     parse_diags = list(_state.pdiags)
     # Cascading parse errors after an illegal character are noise: report lexical ones first.
@@ -538,7 +547,11 @@ def _reject_extensions(root: Node) -> None:
 
     def bad(n: Node, why: str) -> None:
         raise SBMLSyntaxError(
-            [Diagnostic("error", "syntax", f"{why} is not available in legacy mode", n.span)]
+            [
+                Diagnostic(
+                    "error", "syntax", f"{why} is not available in legacy mode", n.span
+                )
+            ]
         )
 
     def walk(n: Node, top: bool = False) -> None:

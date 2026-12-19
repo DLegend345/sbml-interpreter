@@ -70,14 +70,18 @@ def test_valid_code_gets_no_diagnostics(stmts: str) -> None:
 
 
 def test_unknowns_are_never_reported_gradual_typing() -> None:
-    src = "fun add(a, b) = { } a + b;\n" + body("print(add(1, 2)); print(add('x', 'y'));")
+    src = "fun add(a, b) = { } a + b;\n" + body(
+        "print(add(1, 2)); print(add('x', 'y'));"
+    )
     assert check(src) == []
 
 
 def test_possible_errors_are_warnings_not_errors() -> None:
     src = "{ c = 1; if (c < 2) { v = 'a'; } else { v = 3; } print(v + 1); } 0;"
     got = check(src)
-    assert got == [] or all(sev == "warning" for sev, _ in got)  # v has two assignments: unknown
+    assert got == [] or all(
+        sev == "warning" for sev, _ in got
+    )  # v has two assignments: unknown
 
 
 def test_legacy_quirks_are_flagged_as_warnings() -> None:
@@ -93,7 +97,9 @@ def test_scoping_rules_drive_uninitialized_detection() -> None:
         "fun g() = { } x; " + body("x = 1; t = g();")
     )
     # ... but closures see their enclosing scope, even for names assigned later.
-    ok = "fun mk() = { fun get() = { } n; n = 5; } get;\n" + body("g = mk(); print(g());")
+    ok = "fun mk() = { fun get() = { } n; n = 5; } get;\n" + body(
+        "g = mk(); print(g());"
+    )
     assert check(ok) == []
     assert check(body("f = fn() => later; later = 1; print(f());")) == []
 
@@ -131,7 +137,10 @@ def test_cli_check_exit_codes(capsys, tmp_path) -> None:  # type: ignore[no-unty
     assert main(["--check", str(warn)]) == 0  # warnings alone do not fail the check
     assert main(["--check", str(bad)]) == 1
     err = capsys.readouterr().err
-    assert "error[type]: type error for +" in err and "warning[type]: bool used as int" in err
+    assert (
+        "error[type]: type error for +" in err
+        and "warning[type]: bool used as int" in err
+    )
 
 
 def test_check_does_not_run_the_program(capsys, tmp_path) -> None:  # type: ignore[no-untyped-def]

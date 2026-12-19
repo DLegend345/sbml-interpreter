@@ -42,7 +42,9 @@ def test_folds_arithmetic_comparisons_strings_and_booleans() -> None:
     ]
 
 
-def test_fold_respects_the_chosen_precedence_table_because_it_works_on_the_tree() -> None:
+def test_fold_respects_the_chosen_precedence_table_because_it_works_on_the_tree() -> (
+    None
+):
     legacy = optimize(parse_program("{ print(1 + 2 * 3); } 0;", legacy=True))
     assert printed_exprs(legacy) == [NumberNode(9)]
     assert printed_exprs(opt("{ print(1 + 2 * 3); } 0;")) == [NumberNode(7)]
@@ -50,11 +52,22 @@ def test_fold_respects_the_chosen_precedence_table_because_it_works_on_the_tree(
 
 @pytest.mark.parametrize(
     "expr",
-    ["1 div 0", "1 mod 0", "'a' + 1", "1 < 'a'", "'abc'[9]", "not 1", "2 ^ -1", "[1] + [2]"],
+    [
+        "1 div 0",
+        "1 mod 0",
+        "'a' + 1",
+        "1 < 'a'",
+        "'abc'[9]",
+        "not 1",
+        "2 ^ -1",
+        "[1] + [2]",
+    ],
 )
 def test_folding_never_removes_a_runtime_error_or_changes_a_float(expr: str) -> None:
     src = f"{{ print({expr}); }} 0;"
-    folded = isinstance(printed_exprs(opt(src))[0], (NumberNode, StringNode, BooleanNode))
+    folded = isinstance(
+        printed_exprs(opt(src))[0], (NumberNode, StringNode, BooleanNode)
+    )
     assert not folded  # every case either errors or yields a non-literal (float / list)
     for backend in BACKENDS:
         base, got = execute(src, backend), execute(src, backend, optimize=True)
@@ -78,7 +91,9 @@ def test_huge_constants_are_not_folded_into_the_program() -> None:
 
 # ---------------------------------------------------------------- dead branches
 def test_if_on_a_literal_keeps_only_the_live_branch() -> None:
-    p = opt("{ if (1 < 2) { print('yes'); } else { print('no'); } if (2 < 1) { print('x'); } } 0;")
+    p = opt(
+        "{ if (1 < 2) { print('yes'); } else { print('no'); } if (2 < 1) { print('x'); } } 0;"
+    )
     assert unparse(p).count("print") == 1 and '"yes"' in unparse(p)
 
 
@@ -122,7 +137,9 @@ def test_cse_shares_a_repeated_pure_subexpression_once() -> None:
 
 
 def test_cse_picks_the_largest_repeat_first_then_the_inner_one() -> None:
-    p = opt("{ a = 1; b = 2; print(((a + b) * 2) + ((a + b) * 2) + (a + b)); } 0;", ("cse",))
+    p = opt(
+        "{ a = 1; b = 2; print(((a + b) * 2) + ((a + b) * 2) + (a + b)); } 0;", ("cse",)
+    )
     assert count_stores(p) == 2
     assert (
         execute(
@@ -146,7 +163,9 @@ def test_cse_never_crosses_a_call_that_could_mutate_a_captured_variable() -> Non
 
 def test_cse_ignores_occurrences_that_may_not_run() -> None:
     src = "{ a = 1; b = 2; print(False andalso (a + b) * (a + b) > 0); } 0;"
-    assert count_stores(opt(src, ("cse",))) == 0  # right operand of andalso is conditional
+    assert (
+        count_stores(opt(src, ("cse",))) == 0
+    )  # right operand of andalso is conditional
     src = "{ a = 1; b = 2; print((a + b > 0) andalso (a + b) * (a + b) > 0); } 0;"
     assert count_stores(opt(src, ("cse",))) == 0  # only one *unconditional* occurrence
     assert execute(src, "vm", optimize=True)[0] == "True\n"
@@ -165,7 +184,9 @@ def test_cse_does_not_share_list_literals_which_are_reference_values() -> None:
 
 
 @pytest.mark.parametrize("backend", BACKENDS)
-def test_cse_temporaries_are_visible_to_both_backends_and_do_not_clash(backend: str) -> None:
+def test_cse_temporaries_are_visible_to_both_backends_and_do_not_clash(
+    backend: str,
+) -> None:
     src = (
         "fun f(a) = { } (a + 1) * (a + 1);\n"
         "{ x = 2; y = (x * x) + (x * x); z = (x - 1) * (x - 1); print(y); print(z); print(f(3)); } f(1) + f(2);"

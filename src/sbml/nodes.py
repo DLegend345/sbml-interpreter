@@ -101,7 +101,7 @@ class UnaryNode(Node):
 @dataclass(frozen=True)
 class BinaryNode(Node):
     op: str
-    l: Node  # noqa: E741 - attribute names mirror the baseline AST
+    l: Node
     r: Node
 
     def children(self) -> tuple[Node, ...]:
@@ -206,7 +206,9 @@ class IfNode(Node):
     eblock: Node | None = None
 
     def children(self) -> tuple[Node, ...]:
-        return (self.cond, self.tblock) + ((self.eblock,) if self.eblock is not None else ())
+        return (self.cond, self.tblock) + (
+            (self.eblock,) if self.eblock is not None else ()
+        )
 
     def label(self) -> str:
         return "If"
@@ -281,5 +283,7 @@ def dump_ast(node: Node, indent: int = 0, spans: bool = False) -> str:
     return "\n".join(lines)
 
 
-def print_ast(node: Node, indent: int = 0, spans: bool = False, file: Any = None) -> None:
+def print_ast(
+    node: Node, indent: int = 0, spans: bool = False, file: Any = None
+) -> None:
     print(dump_ast(node, indent, spans), file=file)

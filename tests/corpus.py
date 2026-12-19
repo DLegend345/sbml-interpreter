@@ -80,11 +80,27 @@ LEGACY_COMPAT = {
 # Intentional, documented divergences from the baseline (new behaviour on the left of each tuple).
 FIXED_FROM_LEGACY = {
     # program: (baseline output, new output under standard precedence / new lexer)
-    "subtraction_without_spaces": ("{ x = 3; print(x-1); } 0;", "SYNTAX ERROR\n", "2\n"),
+    "subtraction_without_spaces": (
+        "{ x = 3; print(x-1); } 0;",
+        "SYNTAX ERROR\n",
+        "2\n",
+    ),
     "sub_after_paren": ("{ print((4)-1); } 0;", "SYNTAX ERROR\n", "3\n"),
     "space_then_neg": ("{ print(2 -3); } 0;", "SYNTAX ERROR\n", "-1\n"),
-    "andalso_of_comparisons": ("{ print(1 < 2 andalso 2 < 3); } 0;", "SYNTAX ERROR\n", "True\n"),
-    "index_in_arithmetic": ("{ xs = [1, 2]; print(1 + xs[0]); } 0;", "SEMANTIC ERROR\n", "2\n"),
-    "not_index": ("{ xs = [True]; print(not xs[0]); } 0;", "SEMANTIC ERROR\n", "False\n"),
+    "andalso_of_comparisons": (
+        "{ print(1 < 2 andalso 2 < 3); } 0;",
+        "SYNTAX ERROR\n",
+        "True\n",
+    ),
+    "index_in_arithmetic": (
+        "{ xs = [1, 2]; print(1 + xs[0]); } 0;",
+        "SEMANTIC ERROR\n",
+        "2\n",
+    ),
+    "not_index": (
+        "{ xs = [True]; print(not xs[0]); } 0;",
+        "SEMANTIC ERROR\n",
+        "False\n",
+    ),
     "conventional_arith": ("{ print(1 + 2 * 3); } 0;", "9\n", "7\n"),
 }

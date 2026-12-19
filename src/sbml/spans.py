@@ -32,7 +32,11 @@ class Source:
     def line_text(self, line: int) -> str:
         """Return the text of a 1-based line, without its newline."""
         start = self.line_starts[line - 1]
-        end = self.line_starts[line] - 1 if line < len(self.line_starts) else len(self.text)
+        end = (
+            self.line_starts[line] - 1
+            if line < len(self.line_starts)
+            else len(self.text)
+        )
         return self.text[start:end].rstrip("\r")
 
     def __repr__(self) -> str:
@@ -52,7 +56,9 @@ class Span:
         if other is None:
             return self
         return Span(
-            min(self.start, other.start), max(self.end, other.end), self.source or other.source
+            min(self.start, other.start),
+            max(self.end, other.end),
+            self.source or other.source,
         )
 
     @property

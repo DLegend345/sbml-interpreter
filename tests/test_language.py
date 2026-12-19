@@ -58,12 +58,19 @@ def test_value_semantics_and_aliasing(backend: str) -> None:
 
 def test_strings_and_lists(backend: str) -> None:
     body = "print('ab' + 'cd'); print('ab' * 3); print([1] * 3); print('xyz'[2]); print([[1], [2, 3]][1][0]);"
-    assert out(prog(body), backend).splitlines() == ["abcd", "ababab", "[1, 1, 1]", "z", "2"]
+    assert out(prog(body), backend).splitlines() == [
+        "abcd",
+        "ababab",
+        "[1, 1, 1]",
+        "z",
+        "2",
+    ]
 
 
 def test_short_circuit_skips_errors(backend: str) -> None:
     assert out(
-        prog("print(False andalso (1 div 0 == 0)); print(True orelse (1 div 0 == 0));"), backend
+        prog("print(False andalso (1 div 0 == 0)); print(True orelse (1 div 0 == 0));"),
+        backend,
     ).split() == ["False", "True"]
 
 
@@ -138,8 +145,11 @@ def test_call_depth_limit(backend: str) -> None:
 
 # ---------------------------------------------------------------- closures
 def test_counter_closures_share_state(backend: str) -> None:
-    src = "fun make(start) = { c = start; fun next() = { c = c + 1; } c; } next;\n" + prog(
-        "a = make(0); b = make(100); print(a()); print(a()); print(b()); print(a());"
+    src = (
+        "fun make(start) = { c = start; fun next() = { c = c + 1; } c; } next;\n"
+        + prog(
+            "a = make(0); b = make(100); print(a()); print(a()); print(b()); print(a());"
+        )
     )
     assert out(src, backend).split() == ["1", "2", "101", "3"]
 
@@ -186,8 +196,9 @@ def test_nested_function_sees_enclosing_main_scope(backend: str) -> None:
 
 def test_assignment_prefers_enclosing_binding_else_creates_local(backend: str) -> None:
     # `fresh` is created in `inner`'s own scope, so `outer` cannot see it ...
-    leak = "fun outer() = { fun inner() = { fresh = 3; } 0; t = inner(); } fresh;\n" + prog(
-        "print(outer());"
+    leak = (
+        "fun outer() = { fun inner() = { fresh = 3; } 0; t = inner(); } fresh;\n"
+        + prog("print(outer());")
     )
     assert error(leak, backend).message == "uninitialized variable fresh"
     # ... while `shared` already exists in `outer`, so `inner` updates that binding.
@@ -205,12 +216,20 @@ def test_parameters_shadow_outer_names(backend: str) -> None:
 
 def test_function_values_print_and_compare(backend: str) -> None:
     body = "f = fn(a, b) => a; fun g() = { } 1; print(f); print(g); print(f == f); print(f == g);"
-    assert out(prog(body), backend).splitlines() == ["<fn <lambda>/2>", "<fn g/0>", "True", "False"]
+    assert out(prog(body), backend).splitlines() == [
+        "<fn <lambda>/2>",
+        "<fn g/0>",
+        "True",
+        "False",
+    ]
 
 
 def test_runtime_error_has_span_and_call_frames(backend: str) -> None:
     src = "fun inner(n) = { } 1 div n;\nfun outer(n) = { } inner(n - 1);\n{ print(outer(1)); } 0;\n"
     e = error(src, backend)
     assert e.message == "divide by zero"
-    assert e.span is not None and (e.span.line, e.span.col) == (1, 20)  # the `1 div n` expression
+    assert e.span is not None and (e.span.line, e.span.col) == (
+        1,
+        20,
+    )  # the `1 div n` expression
     assert [name for name, _ in e.frames] == ["inner", "outer"]

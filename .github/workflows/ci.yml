@@ -59,10 +59,14 @@ jobs:
           for f in examples/*.sbml; do
             a_file=$(mktemp)
             b_file=$(mktemp)
+
+            set +e
             python -m sbml "$f" >"$a_file" 2>&1
             rc_a=$?
             python -m sbml --backend vm --opt "$f" >"$b_file" 2>&1
             rc_b=$?
+            set -e
+
             if [ "$rc_a" -ne "$rc_b" ] || ! cmp -s "$a_file" "$b_file"; then
               echo "backend mismatch on $f (exit $rc_a vs $rc_b)"
               diff -u "$a_file" "$b_file" || true
@@ -72,4 +76,3 @@ jobs:
             rm -f "$a_file" "$b_file"
           done
       - run: python -m sbml --check examples/closures.sbml
-

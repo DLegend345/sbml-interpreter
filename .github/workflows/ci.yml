@@ -53,20 +53,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install .
+      - run: python -m pip install .
       - name: Run every example on both backends and compare
         run: |
           for f in examples/*.sbml; do
             a_file=$(mktemp)
             b_file=$(mktemp)
-            sbml "$f" >"$a_file" 2>&1 || true
-            sbml --backend vm --opt "$f" >"$b_file" 2>&1 || true
-            if ! cmp -s "$a_file" "$b_file"; then
-              echo "backend mismatch on $f"
+            python -m sbml "$f" >"$a_file" 2>&1
+            rc_a=$?
+            python -m sbml --backend vm --opt "$f" >"$b_file" 2>&1
+            rc_b=$?
+            if [ "$rc_a" -ne "$rc_b" ] || ! cmp -s "$a_file" "$b_file"; then
+              echo "backend mismatch on $f (exit $rc_a vs $rc_b)"
               diff -u "$a_file" "$b_file" || true
               rm -f "$a_file" "$b_file"
               exit 1
             fi
             rm -f "$a_file" "$b_file"
           done
-      - run: sbml --check examples/closures.sbml
+      - run: python -m sbml --check examples/closures.sbml
+

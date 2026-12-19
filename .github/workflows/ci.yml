@@ -57,8 +57,16 @@ jobs:
       - name: Run every example on both backends and compare
         run: |
           for f in examples/*.sbml; do
-            a=$(sbml "$f" 2>&1 || true)
-            b=$(sbml --backend vm --opt "$f" 2>&1 || true)
-            [ "$a" = "$b" ] || { echo "backend mismatch on $f"; exit 1; }
+            a_file=$(mktemp)
+            b_file=$(mktemp)
+            sbml "$f" >"$a_file" 2>&1 || true
+            sbml --backend vm --opt "$f" >"$b_file" 2>&1 || true
+            if ! cmp -s "$a_file" "$b_file"; then
+              echo "backend mismatch on $f"
+              diff -u "$a_file" "$b_file" || true
+              rm -f "$a_file" "$b_file"
+              exit 1
+            fi
+            rm -f "$a_file" "$b_file"
           done
       - run: sbml --check examples/closures.sbml

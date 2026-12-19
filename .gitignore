@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+parsetab.py
+parser.out
+*.egg-info/
+dist/
+build/

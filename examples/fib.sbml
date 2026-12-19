@@ -1,0 +1,20 @@
+# Naive and iterative Fibonacci. SBML has no `if` expression, so recursion
+# computes its result into a local and returns it.
+fun fib(n) = {
+    r = n;
+    if (n > 1) { r = fib(n - 1) + fib(n - 2); }
+} r;
+
+fun fib_iter(n) = {
+    a = 0; b = 1; i = 0;
+    while (i < n) { t = a + b; a = b; b = t; i = i + 1; }
+} a;
+
+{
+    i = 0;
+    while (i <= 12) {
+        print(fib(i) == fib_iter(i));
+        i = i + 1;
+    }
+    print(fib_iter(90));
+} fib(15);

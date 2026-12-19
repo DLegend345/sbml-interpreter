@@ -1,0 +1,3 @@
+fun square(n) = { } n * n;
+fun cube(n) = { } square(n) * n;
+{ print("a module's main block is never run"); } 0;

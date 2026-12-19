@@ -1,0 +1,7 @@
+# A runtime error inside nested calls: shows the span and the call stack.
+fun inner(n) = { } 100 div n;
+fun outer(n) = { } inner(n - 1);
+{
+    print("about to fail");
+    print(outer(1));
+} 0;

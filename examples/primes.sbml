@@ -1,0 +1,20 @@
+# Sieve of Eratosthenes with common subexpressions (try --show-opt).
+{
+    n = 50;
+    sieve = [True] * (n + 1);
+    sieve[0] = False; sieve[1] = False;
+    p = 2;
+    while (p * p <= n) {
+        if (sieve[p]) {
+            m = p * p;
+            while (m <= n) { sieve[m] = False; m = m + p; }
+        }
+        p = p + 1;
+    }
+    i = 0; found = [];
+    while (i <= n) {
+        if (sieve[i]) { found = found + [i]; }
+        i = i + 1;
+    }
+    print(found);
+} (n + 1) * (n + 1);

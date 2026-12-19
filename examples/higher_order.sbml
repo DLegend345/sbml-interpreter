@@ -1,0 +1,21 @@
+# Functions are values: pass them, return them, store them in lists.
+fun map(f, xs) = {
+    out = []; i = 0;
+    while (i < 5) { out = out + [f(xs[i])]; i = i + 1; }
+} out;
+
+fun compose(f, g) = { } fn(x) => f(g(x));
+
+{
+    inc = fn(x) => x + 1;
+    dbl = fn(x) => x * 2;
+    print(map(compose(dbl, inc), [1, 2, 3, 4, 5]));
+
+    k = 10;
+    addk = fn(x) => x + k;     # captures `k` by reference
+    k = 100;
+    print(addk(1));
+
+    ops = [inc, dbl, addk];
+    print(ops[1](21));
+} 0;

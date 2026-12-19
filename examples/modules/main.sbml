@@ -1,0 +1,2 @@
+import "mathlib.sbml";
+{ print(square(7)); print(cube(3)); } 0;
